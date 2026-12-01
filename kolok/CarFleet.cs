@@ -33,9 +33,7 @@ namespace kolok
 
             for (int i = 0; i < cars.Count; i++)
             {
-                sb.Append($"{i + 1}. {cars[i]}");
-                if (i < cars.Count - 1)
-                    sb.AppendLine();
+                sb.AppendLine($"{i + 1}. {cars[i]}");
             }
 
             return sb.ToString();
@@ -63,10 +61,25 @@ namespace kolok
 
         public FleetAnalysisResult Analyze(Func<Car, bool> filter = null)
         {
-            IEnumerable<Car> filteredCars = filter == null ? cars : cars.Where(filter);
-            var carsList = filteredCars.ToList();
+            int count = 0;
+            double totalPower = 0;
+            double maxSpeed = 0;
 
-            if (carsList.Count == 0)
+            foreach (Car car in cars)
+            {
+                if (filter == null || filter(car))
+                {
+                    count++;
+                    totalPower += car.EnginePower;
+
+                    if (car.MaxSpeed > maxSpeed)
+                    {
+                        maxSpeed = car.MaxSpeed;
+                    }
+                }
+            }
+
+            if (count == 0)
             {
                 return new FleetAnalysisResult
                 {
@@ -78,10 +91,11 @@ namespace kolok
 
             return new FleetAnalysisResult
             {
-                TotalCars = carsList.Count,
-                AveragePower = Math.Round(carsList.Average(c => c.EnginePower), 1),
-                MaxSpeedInFleet = carsList.Max(c => c.MaxSpeed)
+                TotalCars = count,
+                AveragePower = Math.Round(totalPower / count, 1),
+                MaxSpeedInFleet = maxSpeed
             };
         }
+
     }
 }
